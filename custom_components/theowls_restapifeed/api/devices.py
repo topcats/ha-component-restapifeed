@@ -30,6 +30,7 @@ LIGHT_CONTROL_ATTRIBUTES = {
 }
 
 
+
 def _entity_data(
     hass: HomeAssistant, entry, devices, areas, labels
 ) -> dict[str, object]:
@@ -127,7 +128,6 @@ class RestApiFeedDeviceList(HomeAssistantView):
     name = "api:restapifeed:devices"
     requires_auth = True
 
-
     async def get(self, request: web.Request) -> web.Response:
         """Return entity registry data as JSON."""
         _LOGGER.info("TheOwls RESTAPI feed: Devices API called")
@@ -161,7 +161,6 @@ class RestApiFeedDeviceItem(HomeAssistantView):
     url = "/api/restapifeed/devices/{entity_id}"
     name = "api:restapifeed:devices:item"
     requires_auth = True
-
 
     async def get(self, request: web.Request, entity_id: str) -> web.Response:
         """Return one entity's data as JSON."""

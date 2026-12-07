@@ -26,6 +26,7 @@ SENSOR_LABEL_DOMAINS = {
 }
 
 
+
 def lookup_sensors(hass: HomeAssistant, area_id: str) -> dict[str, str | None]:
     """Return one matching sensor entity ID for each label in an area."""
     devices = device_registry.async_get(hass)
@@ -53,6 +54,7 @@ def lookup_sensors(hass: HomeAssistant, area_id: str) -> dict[str, str | None]:
                 result[label] = matching_entities[0].entity_id
 
     return result
+
 
 
 def _floor_data(hass: HomeAssistant, floor, areas) -> dict[str, object]:
