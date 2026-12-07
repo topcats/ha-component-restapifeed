@@ -32,10 +32,12 @@ def lookup_sensors(hass: HomeAssistant, area_id: str) -> dict[str, str | None]:
     entities = entity_registry.async_get(hass)
     result = {label: None for label in SENSOR_LABEL_DOMAINS}
 
-    for device in sorted(devices.devices.values(), key=lambda item: item.id):
-        if device.area_id != area_id:
-            continue
-
+    # Grab Devices for the area
+    for device in sorted(
+        device_registry.async_entries_for_area(devices, area_id),
+        key=lambda item: item.id,
+    ):
+        # Loop round the Sensor Labels
         for label, domain in SENSOR_LABEL_DOMAINS.items():
             matching_entities = sorted(
                 (
