@@ -30,6 +30,7 @@ LIGHT_CONTROL_ATTRIBUTES = {
 }
 
 
+
 def _entity_data(
     hass: HomeAssistant, entry, devices, areas, labels
 ) -> dict[str, object]:
@@ -68,7 +69,13 @@ def _entity_data(
         "friendly_name": (
             state.attributes.get("friendly_name") if state else None
         ),
-        "state": state.state if state else None,
+        "state": (
+            {
+                "value": state.state if state else None,
+                "changed": state.last_changed.isoformat() if state else None,
+                "updated": state.last_updated.isoformat() if state else None,
+            }
+        ),
         "icon": (
             (state.attributes.get("icon") if state else None)
             or entry.icon
@@ -94,27 +101,27 @@ def _entity_data(
         entity_data["device_class"] = state.attributes.get("device_class")
 
     if state and state.attributes.get("entity_picture"):
-        entity_data["entity_picture"] = state.attributes.get("entity_picture")
+        entity_data["state"]["picture"] = state.attributes.get("entity_picture")
 
     if state and state.attributes.get("unit_of_measurement"):
-        entity_data["unit_of_measurement"] = state.attributes.get("unit_of_measurement")
+        entity_data["state"]["unit_of_measurement"] = state.attributes.get("unit_of_measurement")
 
     if entry.domain == "light" and state is not None:
         attributes = state.attributes
         if "effect" in attributes:
-            entity_data["effect"] = attributes.get("effect")
+            entity_data["state"]["effect"] = attributes.get("effect")
         if "effect_list" in attributes:
-            entity_data["effect_list"] = attributes.get("effect_list")
+            entity_data["state"]["effect_list"] = attributes.get("effect_list")
         if "brightness" in attributes:
-            entity_data["brightness"] = attributes.get("brightness")
+            entity_data["state"]["brightness"] = attributes.get("brightness")
         if "rgb_color" in attributes:
-            entity_data["rgb_color"] = attributes.get("rgb_color")
+            entity_data["state"]["rgb_color"] = attributes.get("rgb_color")
         if "hs_color" in attributes:
-            entity_data["hs_color"] = attributes.get("hs_color")
+            entity_data["state"]["hs_color"] = attributes.get("hs_color")
         if "xy_color" in attributes:
-            entity_data["xy_color"] = attributes.get("xy_color")
+            entity_data["state"]["xy_color"] = attributes.get("xy_color")
         if "color_temp_kelvin" in attributes:
-            entity_data["color_temp_kelvin"] = attributes.get("color_temp_kelvin")
+            entity_data["state"]["color_temp_kelvin"] = attributes.get("color_temp_kelvin")
 
     return entity_data
 
@@ -126,7 +133,6 @@ class RestApiFeedDeviceList(HomeAssistantView):
     url = "/api/restapifeed/devices"
     name = "api:restapifeed:devices"
     requires_auth = True
-
 
     async def get(self, request: web.Request) -> web.Response:
         """Return entity registry data as JSON."""
@@ -161,7 +167,6 @@ class RestApiFeedDeviceItem(HomeAssistantView):
     url = "/api/restapifeed/devices/{entity_id}"
     name = "api:restapifeed:devices:item"
     requires_auth = True
-
 
     async def get(self, request: web.Request, entity_id: str) -> web.Response:
         """Return one entity's data as JSON."""

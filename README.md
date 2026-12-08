@@ -28,52 +28,80 @@ Example response:
 
 ```json
 {
- "devices": [
-  {
-   "entity_id": "binary_sensor.hallway_motion",
-   "type": "binary_sensor",
-   "name": "Hallway motion",
-   "friendly_name": "Hallway motion",
-   "state": "on",
-   "icon": "mdi:motion-sensor",
-   "parent_device": {
-    "id": "0123456789abcdef0123456789abcdef",
-    "name": "Hallway motion sensor"
-   },
-   "area": {
-    "id": "abcdef0123456789abcdef0123456789",
-    "name": "Hallway"
-   },
-   "labels": [
+  "devices": [
     {
-     "id": "1234567890abcdef1234567890abcdef",
-     "name": "Battery powered"
+      "entity_id": "binary_sensor.hallway_motion",
+      "type": "binary_sensor",
+      "name": "Hallway motion",
+      "friendly_name": "Hallway motion",
+      "state": {
+        "value": "on",
+        "changed": "2026-12-08T09:58:41.227811+00:00",
+        "updated": "2026-12-08T09:58:41.227811+00:00"
+      },
+      "icon": "mdi:motion-sensor",
+      "parent_device": {
+        "id": "0123456789abcdef0123456789abcdef",
+        "name": "Hallway motion sensor"
+      },
+      "area": {
+        "id": "abcdef0123456789abcdef0123456789",
+        "name": "Hallway"
+      },
+      "labels": [
+        {
+          "id": "pir",
+          "name": "Pir"
+        }
+      ],
+      "device_class": "motion"
+    },
+    {
+      "entity_id": "light.living_room",
+      "type": "light",
+      "name": "Living Room",
+      "friendly_name": "Living Room Light",
+      "state": {
+        "value": "on",
+        "changed": "2026-12-08T09:58:41.572977+00:00",
+        "updated": "2026-12-08T09:58:41.572977+00:00",
+        "brightness": 102,
+        "rgb_color": [
+          255,
+          254,
+          250
+        ],
+        "hs_color": [
+          49.231,
+          1.944
+        ],
+        "xy_color": [
+          0.326,
+          0.333
+        ],
+        "color_temp_kelvin": 6500
+      },
+      "icon": "mdi:lightbulb",
+      "parent_device": {
+        "id": "fedcba0987654321fedcba0987654321",
+        "name": "Living Room Light"
+      },
+      "area": {
+        "id": "abcdef0123456789abcdef0123456789",
+        "name": "Living Room"
+      },
+      "labels": [
+        {
+          "id": "light",
+          "name": "Light"
+        },
+        {
+          "id": "web",
+          "name": "Web"
+        }
+      ]
     }
-   ]
-  },
-  {
-   "entity_id": "light.living_room",
-   "type": "light",
-   "name": "Living Room",
-   "friendly_name": "Living Room",
-   "state": "on",
-   "icon": "mdi:lightbulb",
-   "parent_device": {
-    "id": "fedcba0987654321fedcba0987654321",
-    "name": "Living Room Light"
-   },
-   "area": {
-    "id": "abcdef0123456789abcdef0123456789",
-    "name": "Living Room"
-   },
-   "labels": [],
-   "brightness": 204,
-   "rgb_color": [255, 180, 90],
-   "hs_color": [32, 65],
-   "xy_color": [0.51, 0.41],
-   "color_temp_kelvin": null
-  }
- ]
+  ]
 }
 ```
 
@@ -98,10 +126,10 @@ An unknown or disabled entity returns `404`.
 
 ```json
 {
- "state": "on",
- "attributes": {
-  "brightness": 180
- }
+  "state": "on",
+  "attributes": {
+    "brightness": 180
+  }
 }
 ```
 
@@ -115,30 +143,30 @@ Returns all areas, including their ID, name, icon, picture, assigned floor (or `
 
 ```json
 {
- "areas": [
-  {
-   "id": "abcdef0123456789abcdef0123456789",
-   "name": "Hallway",
-   "icon": "mdi:door",
-   "picture": null,
-   "floor": {
-    "id": "ground_floor",
-    "name": "Ground floor",
-    "level": 0
-   },
-   "sensors": {
-    "temp": "sensor.hallway_temperature",
-    "lux": null,
-    "hum": null,
-    "pir": "binary_sensor.hallway_motion",
-    "door": null
-   },
-   "entity_ids": [
-    "binary_sensor.hallway_motion",
-    "sensor.hallway_temperature"
-   ]
-  }
- ]
+  "areas": [
+    {
+      "id": "abcdef0123456789abcdef0123456789",
+      "name": "Hallway",
+      "icon": "mdi:door",
+      "picture": null,
+      "floor": {
+        "id": "ground_floor",
+        "name": "Ground floor",
+        "level": 0
+      },
+      "sensors": {
+        "temp": "sensor.hallway_temperature",
+        "lux": null,
+        "hum": null,
+        "pir": "binary_sensor.hallway_motion",
+        "door": null
+      },
+      "entity_ids": [
+        "binary_sensor.hallway_motion",
+        "sensor.hallway_temperature"
+      ]
+    }
+  ]
 }
 ```
 
@@ -154,44 +182,44 @@ Returns each floor's registry ID, name, level, icon, and assigned areas. Area en
 
 ```json
 {
- "floors": [
-  {
-   "id": "ground_floor",
-   "name": "Ground floor",
-   "level": 0,
-   "icon": "mdi:home",
-   "areas": [
+  "floors": [
     {
-     "id": "abcdef0123456789abcdef0123456789",
-     "name": "Hallway",
-     "icon": "mdi:door",
-     "picture": null,
-     "sensors": {
-      "temp": "sensor.hallway_temperature",
-      "lux": "sensor.hallway_illuminance",
-      "hum": "sensor.hallway_humidity",
-      "pir": "binary_sensor.hallway_motion",
-      "door": "binary_sensor.hallway_door"
-     }
+      "id": "ground_floor",
+      "name": "Ground floor",
+      "level": 0,
+      "icon": "mdi:home",
+      "areas": [
+        {
+          "id": "abcdef0123456789abcdef0123456789",
+          "name": "Hallway",
+          "icon": "mdi:door",
+          "picture": null,
+          "sensors": {
+            "temp": "sensor.hallway_temperature",
+            "lux": "sensor.hallway_illuminance",
+            "hum": "sensor.hallway_humidity",
+            "pir": "binary_sensor.hallway_motion",
+            "door": "binary_sensor.hallway_door"
+          }
+        }
+      ]
     }
-   ]
-  }
- ],
- "unassigned_areas": [
-  {
-   "id": "1234567890abcdef1234567890abcdef",
-   "name": "Garage",
-   "icon": "mdi:garage",
-   "picture": null,
-   "sensors": {
-    "temp": null,
-    "lux": null,
-    "hum": null,
-    "pir": "binary_sensor.garage_motion",
-    "door": null
-   }
-  }
- ]
+  ],
+  "unassigned_areas": [
+    {
+      "id": "1234567890abcdef1234567890abcdef",
+      "name": "Garage",
+      "icon": "mdi:garage",
+      "picture": null,
+      "sensors": {
+        "temp": null,
+        "lux": null,
+        "hum": null,
+        "pir": "binary_sensor.garage_motion",
+        "door": null
+      }
+    }
+  ]
 }
 ```
 
@@ -204,29 +232,35 @@ floor object directly; an unknown `floor_id` returns `404`.
 
 ```json
 {
- "id": "ground_floor",
- "name": "Ground floor",
- "level": 0,
- "icon": "mdi:home",
- "areas": [
-  {
-   "id": "abcdef0123456789abcdef0123456789",
-   "name": "Hallway",
-   "icon": "mdi:door",
-   "picture": null,
-   "sensors": {
-    "temp": "sensor.hallway_temperature",
-    "lux": "sensor.hallway_illuminance",
-    "hum": "sensor.hallway_humidity",
-    "pir": "binary_sensor.hallway_motion",
-    "door": "binary_sensor.hallway_door"
-   }
-  }
- ]
+  "id": "ground_floor",
+  "name": "Ground floor",
+  "level": 0,
+  "icon": "mdi:home",
+  "areas": [
+    {
+      "id": "abcdef0123456789abcdef0123456789",
+      "name": "Hallway",
+      "icon": "mdi:door",
+      "picture": null,
+      "sensors": {
+        "temp": "sensor.hallway_temperature",
+        "lux": "sensor.hallway_illuminance",
+        "hum": "sensor.hallway_humidity",
+        "pir": "binary_sensor.hallway_motion",
+        "door": "binary_sensor.hallway_door"
+      }
+    }
+  ]
 }
 ```
 
 ## Versions
+
+### V0.1.4 (December 2026)
+
+- Fix Entity Sensor lookup
+- Add Device last state changed output
+- Speed improvements
 
 ### V0.1.3 (November 2026)
 
