@@ -28,6 +28,10 @@ def _area_entities(hass: HomeAssistant, area_id: str):
     devices = device_registry.async_get(hass)
     entities = entity_registry.async_get(hass)
     sensorlist = {label: None for label in SENSOR_LABEL_DOMAINS}
+    direct_entries = sorted(
+        entity_registry.async_entries_for_area(entities, area_id),
+        key=lambda entry: entry.entity_id,
+    )
 
     # Grab Devices for the area
     devicelist = sorted(
@@ -37,24 +41,25 @@ def _area_entities(hass: HomeAssistant, area_id: str):
 
     # Setup Return
     entitylist = []
+    seen_entity_ids = set()
     # Select Sensors from Devices
     for device in devicelist:
         # Grab entities from Device, and add to the entity list if enabled
-        for entry in sorted(
+        device_entries = sorted(
             entity_registry.async_entries_for_device(entities, device.id),
             key=lambda entry: entry.entity_id,
-        ):
+        )
+        for entry in device_entries:
             if entry.disabled_by is None:
                 entitylist.append(entry.entity_id)
+                seen_entity_ids.add(entry.entity_id)
 
         # Loop round the Sensor Labels
         for label, domain in SENSOR_LABEL_DOMAINS.items():
             matching_entities = sorted(
                 (
                     entry
-                    for entry in entity_registry.async_entries_for_device(
-                        entities, device.id
-                    )
+                    for entry in device_entries
                     if entry.domain == domain and entry.disabled_by is None and label in entry.labels
                 ),
                 key=lambda entry: entry.entity_id,
@@ -62,7 +67,26 @@ def _area_entities(hass: HomeAssistant, area_id: str):
             if matching_entities:
                 sensorlist[label] = matching_entities[0].entity_id
 
-    # Return the device list and sensor list for the area
+    # Add entities assigned directly to the area, such as automations, scenes,
+    # and scripts, which do not belong to a device.
+    for entry in direct_entries:
+        if entry.disabled_by is None and entry.entity_id not in seen_entity_ids:
+            entitylist.append(entry.entity_id)
+            seen_entity_ids.add(entry.entity_id)
+
+        for label, domain in SENSOR_LABEL_DOMAINS.items():
+            if (
+                entry.domain == domain
+                and entry.disabled_by is None
+                and label in entry.labels
+            ):
+                sensorlist[label] = entry.entity_id
+
+    # Return the device list and sensor list (simple sort) for the area
+    entitylist = sorted(
+        entitylist,
+        key=lambda item: item.casefold(),
+    )
     return entitylist, sensorlist
 
 
@@ -151,4 +175,10 @@ class RestApiFeedAreaItem(HomeAssistantView):
             _entity_data(hass, entities.entities.get(entryid), devices, areas, labels)
             for entryid in areaentitiyids
         ]
+
+        # Sort the entities by friendly name, and return
+        area_data["entities"] = sorted(
+            area_data["entities"],
+            key=lambda item: item["friendly_name"],
+        )
         return self.json(area_data)

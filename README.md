@@ -256,6 +256,11 @@ floor object directly; an unknown `floor_id` returns `404`.
 
 ## Versions
 
+### V0.1.5 (December 2026)
+
+- Fix Area list and item outputs with missing devices
+- Sort Area entity list outputs
+
 ### V0.1.4 (December 2026)
 
 - Fix Entity Sensor lookup
