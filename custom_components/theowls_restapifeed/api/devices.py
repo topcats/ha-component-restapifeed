@@ -60,6 +60,11 @@ def _entity_data(
     entity_data = {
         "entity_id": entry.entity_id,
         "type": entry.domain,
+        "device_class": (
+            entry.device_class
+            or getattr(entry, "original_device_class", None)
+            or None
+        ),
         "name": (
             entry.name
             or getattr(entry, "original_name", None)
@@ -97,9 +102,6 @@ def _entity_data(
         "labels": entity_labels,
     }
 
-    if state and state.attributes.get("device_class"):
-        entity_data["device_class"] = state.attributes.get("device_class")
-
     if state and state.attributes.get("entity_picture"):
         entity_data["state"]["picture"] = state.attributes.get("entity_picture")
 
@@ -108,12 +110,12 @@ def _entity_data(
 
     if entry.domain == "light" and state is not None:
         attributes = state.attributes
+        if "brightness" in attributes:
+            entity_data["state"]["brightness"] = attributes.get("brightness")
         if "effect" in attributes:
             entity_data["state"]["effect"] = attributes.get("effect")
         if "effect_list" in attributes:
             entity_data["state"]["effect_list"] = attributes.get("effect_list")
-        if "brightness" in attributes:
-            entity_data["state"]["brightness"] = attributes.get("brightness")
         if "rgb_color" in attributes:
             entity_data["state"]["rgb_color"] = attributes.get("rgb_color")
         if "hs_color" in attributes:
@@ -122,7 +124,23 @@ def _entity_data(
             entity_data["state"]["xy_color"] = attributes.get("xy_color")
         if "color_temp_kelvin" in attributes:
             entity_data["state"]["color_temp_kelvin"] = attributes.get("color_temp_kelvin")
+        if "supported_color_modes" in attributes:
+            entity_data["state"]["modes"] = attributes.get("supported_color_modes")
 
+    if entry.domain == "climate" and state is not None:
+        attributes = state.attributes
+        if "temperature" in attributes:
+            entity_data["state"]["temperature"] = attributes.get("temperature")
+        if "current_temperature" in attributes:
+            entity_data["state"]["current"] = attributes.get("current_temperature")
+        if "hvac_modes" in attributes:
+            entity_data["state"]["modes"] = attributes.get("hvac_modes")
+        if "temperature_unit" in attributes:
+            entity_data["state"]["unit_of_measurement"] = attributes.get("temperature_unit")
+        if "min_temp" in attributes:
+            entity_data["state"]["min"] = attributes.get("min_temp")
+        if "max_temp" in attributes:
+            entity_data["state"]["max"] = attributes.get("max_temp")
     return entity_data
 
 
