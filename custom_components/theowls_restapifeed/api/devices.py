@@ -232,8 +232,8 @@ class RestApiFeedDeviceItem(HomeAssistantView):
             raise web.HTTPBadRequest(text="Only 'state' and 'attributes' are supported.")
 
         new_state = payload.get("state")
-        if not isinstance(new_state, str) or new_state not in {"on", "off"}:
-            raise web.HTTPBadRequest(text="'state' must be either 'on' or 'off'.")
+        if not isinstance(new_state, str) or new_state not in {"on", "off", "run"}:
+            raise web.HTTPBadRequest(text="'state' must be either 'on', 'off', or 'run'.")
 
         if "attributes" in payload:
             attributes = payload["attributes"]
@@ -242,6 +242,7 @@ class RestApiFeedDeviceItem(HomeAssistantView):
         else:
             attributes = {}
 
+        call_blocking = True
         service = f"turn_{new_state}"
         service_data = {"entity_id": entity_id}
         if entry.domain == "light":
@@ -253,6 +254,13 @@ class RestApiFeedDeviceItem(HomeAssistantView):
             #         text="Light attributes can only be supplied when turning on."
             #     )
             if new_state == "on":
+                service_data.update(attributes)
+        elif entry.domain == "automation":
+            # Custom handling for running (trigger) automation entities
+            if new_state == "run":
+                call_blocking = False
+                service = "trigger"
+                attributes = {"skip_condition": True}
                 service_data.update(attributes)
         elif attributes:
             raise web.HTTPBadRequest(text="Attributes can only be supplied for light entities.")
@@ -267,7 +275,7 @@ class RestApiFeedDeviceItem(HomeAssistantView):
                 entry.domain,
                 service,
                 service_data,
-                blocking=True,
+                blocking=call_blocking,
                 context=Context(user_id=request["hass_user"].id),
             )
         except ServiceValidationError as err:
